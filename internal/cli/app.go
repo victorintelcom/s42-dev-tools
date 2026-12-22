@@ -1,4 +1,4 @@
-// Package cli implements the pulsar-dev-tool commands on top of injected collaborators.
+// Package cli implements the s42-dev-tools commands on top of injected collaborators.
 package cli
 
 import (
@@ -8,11 +8,11 @@ import (
 	"io"
 	"strings"
 
-	"pulsar-dev-tool/internal/broker"
-	"pulsar-dev-tool/internal/config"
-	"pulsar-dev-tool/internal/docker"
-	"pulsar-dev-tool/internal/publish"
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/broker"
+	"s42-dev-tools/internal/config"
+	"s42-dev-tools/internal/docker"
+	"s42-dev-tools/internal/publish"
+	"s42-dev-tools/internal/store"
 )
 
 // App holds the collaborators every command works with.
@@ -67,7 +67,7 @@ func Commands() []Command {
 // Usage renders the help text from the registry.
 func Usage() string {
 	var b strings.Builder
-	b.WriteString("pulsar-dev-tool <command> [flags]\n\nCommands:\n")
+	b.WriteString("s42-dev-tools <command> [flags]\n\nCommands:\n")
 	for _, c := range Commands() {
 		fmt.Fprintf(&b, "  %-17s %s\n", c.Name, c.Desc)
 	}
@@ -77,7 +77,7 @@ The tool only reads the database; it never writes to it.
 Environment overrides: PULSAR_DEV_CONTAINER, PULSAR_DEV_IMAGE, PULSAR_DEV_BROKER_URL, PULSAR_DEV_ADMIN_URL,
 PULSAR_DEV_TOPIC_PREFIX, PULSAR_DEV_DB_CONTAINER, PULSAR_DEV_DB_NAME, PULSAR_DEV_AVRO_DIR.
 
-Run 'pulsar-dev-tool <command> -h' for command flags.`)
+Run 's42-dev-tools <command> -h' for command flags.`)
 	return b.String()
 }
 

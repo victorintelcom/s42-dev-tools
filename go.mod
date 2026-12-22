@@ -1,4 +1,4 @@
-module pulsar-dev-tool
+module s42-dev-tools
 
 go 1.26.1
 

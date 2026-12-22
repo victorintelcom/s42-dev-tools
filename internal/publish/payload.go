@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/store"
 )
 
 const driverAddressType = "idc.relationship_management.drivers_global.Address"

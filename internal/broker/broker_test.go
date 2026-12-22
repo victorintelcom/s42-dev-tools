@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"pulsar-dev-tool/internal/config"
+	"s42-dev-tools/internal/config"
 )
 
 type fakeDocker struct {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"pulsar-dev-tool/internal/config"
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/config"
+	"s42-dev-tools/internal/store"
 )
 
 type fakeStore struct{ rows map[string][]store.Row }

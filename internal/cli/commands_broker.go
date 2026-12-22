@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"pulsar-dev-tool/internal/tui"
+	"s42-dev-tools/internal/tui"
 )
 
 func cmdTUI(a *App, _ []string, _ io.Writer) error { return tui.Run(a) }

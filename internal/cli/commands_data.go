@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/store"
 )
 
 const listLimit = 50
@@ -145,6 +145,6 @@ func cmdScenario(a *App, args []string, out io.Writer) error {
 	if err := a.buildAndSend("driver", driverID, "Active", out); err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "published; once the app has processed the events run: pulsar-dev-tool verify --company-id %s\n", company)
+	fmt.Fprintf(out, "published; once the app has processed the events run: s42-dev-tools verify --company-id %s\n", company)
 	return nil
 }

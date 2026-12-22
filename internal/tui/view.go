@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"pulsar-dev-tool/internal/jsonfmt"
+	"s42-dev-tools/internal/jsonfmt"
 )
 
 const sidebarWidth = 30
@@ -19,7 +19,7 @@ func (m model) View() string {
 }
 
 func (m model) header() string {
-	left := sTitle.Render(logoFrames[m.frame/4%len(logoFrames)] + " pulsar-dev-tool")
+	left := sTitle.Render(logoFrames[m.frame/4%len(logoFrames)] + " s42-dev-tools")
 	if m.tool == toolPulsar {
 		right := m.liveChip("🐳 Pulsar container", m.container) + "   " + m.liveChip("📡 Broker", m.cluster)
 		gap := max(m.w()-lipgloss.Width(left)-lipgloss.Width(right), 1)

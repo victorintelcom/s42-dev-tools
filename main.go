@@ -1,4 +1,4 @@
-// pulsar-dev-tool manages a local Pulsar standalone broker and publishes Avro test messages
+// s42-dev-tools manages a local Pulsar standalone broker and publishes Avro test messages
 // for the Horasphere Salesforce synchronization flows.
 package main
 
@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"os"
 
-	"pulsar-dev-tool/internal/cli"
-	"pulsar-dev-tool/internal/config"
-	"pulsar-dev-tool/internal/docker"
-	"pulsar-dev-tool/internal/publish"
+	"s42-dev-tools/internal/cli"
+	"s42-dev-tools/internal/config"
+	"s42-dev-tools/internal/docker"
+	"s42-dev-tools/internal/publish"
 )
 
 func main() { os.Exit(run(os.Args[1:])) }

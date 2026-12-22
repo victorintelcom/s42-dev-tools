@@ -1,4 +1,4 @@
-BIN := pulsar-dev-tool
+BIN := s42-dev-tools
 RUN := ./$(BIN)
 
 .DEFAULT_GOAL := help
@@ -14,7 +14,7 @@ help: ## Show available targets
 tui: build ## Open the interactive terminal UI
 	$(RUN) tui
 
-build: ## Build the pulsar-dev-tool binary
+build: ## Build the s42-dev-tools binary
 	go build -o $(BIN) .
 
 test: ## Run Go tests

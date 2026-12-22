@@ -86,7 +86,7 @@ func runSteps(b CommandRunner, steps [][]string) tea.Cmd {
 	return func() tea.Msg {
 		var out strings.Builder
 		for _, step := range steps {
-			out.WriteString("$ pulsar-dev-tool " + strings.Join(step, " ") + "\n")
+			out.WriteString("$ s42-dev-tools " + strings.Join(step, " ") + "\n")
 			err := b.Run(step, &out)
 			out.WriteString("\n")
 			if err != nil {

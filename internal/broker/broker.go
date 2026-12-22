@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"pulsar-dev-tool/internal/config"
-	"pulsar-dev-tool/internal/docker"
+	"s42-dev-tools/internal/config"
+	"s42-dev-tools/internal/docker"
 )
 
 // Broker starts, stops and configures the Pulsar container described by Cfg.
@@ -86,7 +86,7 @@ func (b *Broker) admin(args ...string) (string, error) {
 
 func (b *Broker) Setup(w io.Writer) error {
 	if !b.ClusterReady() {
-		return fmt.Errorf("broker not ready; run 'pulsar-dev-tool up' first")
+		return fmt.Errorf("broker not ready; run 's42-dev-tools up' first")
 	}
 	for _, key := range b.Cfg.TopicKeys {
 		topic := b.Cfg.TopicPrefix + key

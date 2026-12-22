@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"pulsar-dev-tool/internal/jsonfmt"
-	"pulsar-dev-tool/internal/publish"
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/jsonfmt"
+	"s42-dev-tools/internal/publish"
+	"s42-dev-tools/internal/store"
 )
 
 const publishTimeout = 30 * time.Second

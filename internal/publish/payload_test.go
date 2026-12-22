@@ -9,8 +9,8 @@ import (
 
 	"github.com/apache/pulsar-client-go/pulsar"
 
-	"pulsar-dev-tool/internal/config"
-	"pulsar-dev-tool/internal/store"
+	"s42-dev-tools/internal/config"
+	"s42-dev-tools/internal/store"
 )
 
 // avroDir resolves the schema directory relative to the repository root (two levels above this package).

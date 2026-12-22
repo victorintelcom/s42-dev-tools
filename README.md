@@ -1,6 +1,6 @@
-# pulsar-dev-tool
+# s42-dev-tools
 
-`pulsar-dev-tool` is a CLI that manages a local Apache Pulsar standalone broker (Docker) and publishes Avro test messages (companies, drivers, vehicles) for the Horasphere Salesforce synchronization flows. Message contents are built from rows in the local Horasphere database. The tool only reads the database; it never writes to it.
+`s42-dev-tools` is a CLI that manages a local Apache Pulsar standalone broker (Docker) and publishes Avro test messages (companies, drivers, vehicles) for the Horasphere Salesforce synchronization flows. Message contents are built from rows in the local Horasphere database. The tool only reads the database; it never writes to it.
 
 ## Prerequisites
 
@@ -13,18 +13,18 @@
 ## Build and run
 
 ```sh
-go build -o pulsar-dev-tool .
-./pulsar-dev-tool <command> [flags]
+go build -o s42-dev-tools .
+./s42-dev-tools <command> [flags]
 # or without building:
 go run . <command> [flags]
 ```
 
-Run `pulsar-dev-tool <command> -h` for a command's flags.
+Run `s42-dev-tools <command> -h` for a command's flags.
 
 ## Terminal UI
 
 ```sh
-make tui          # or: ./pulsar-dev-tool   (no arguments, in a terminal)
+make tui          # or: ./s42-dev-tools   (no arguments, in a terminal)
 ```
 
 A master/detail terminal UI with **Pulsar** and **Encryption** tabs, a breadcrumb, and a footer that always shows the keys available on the current screen. Press `tab` on Home to switch tools.
@@ -55,13 +55,13 @@ Variables: `COMPANY_ID`, `DRIVER_ID`, `VEHICLE_ID`, `STATUS` (optional), `AVRO_D
 ## Typical workflow
 
 ```sh
-./pulsar-dev-tool up                 # start the container (horasphere-pulsar) and wait until ready
-./pulsar-dev-tool setup              # create topics and subscriptions
-./pulsar-dev-tool config             # print the `pulsar:` snippet for application-dev.yml
-./pulsar-dev-tool list               # find company/driver/vehicle ids in the local DB
-./pulsar-dev-tool publish-company --company-id <id> --status Inactive
-./pulsar-dev-tool verify --company-id <id>
-./pulsar-dev-tool down               # remove the container
+./s42-dev-tools up                 # start the container (horasphere-pulsar) and wait until ready
+./s42-dev-tools setup              # create topics and subscriptions
+./s42-dev-tools config             # print the `pulsar:` snippet for application-dev.yml
+./s42-dev-tools list               # find company/driver/vehicle ids in the local DB
+./s42-dev-tools publish-company --company-id <id> --status Inactive
+./s42-dev-tools verify --company-id <id>
+./s42-dev-tools down               # remove the container
 ```
 
 Paste the output of `config` into the application's `application-dev.yml` (or `application-local.yaml`) so the app consumes from the local broker.

@@ -146,7 +146,7 @@ func TestViewFillsTheTerminalAndShowsContextHints(t *testing.T) {
 	if lines := strings.Count(out, "\n") + 1; lines != 30 {
 		t.Fatalf("view has %d lines, want 30", lines)
 	}
-	for _, want := range []string{"pulsar-dev-tool", "BROKER", "PUBLISH", "Home", "navigate", "quit"} {
+	for _, want := range []string{"s42-dev-tools", "BROKER", "PUBLISH", "Home", "navigate", "quit"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("home view is missing %q", want)
 		}

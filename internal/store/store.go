@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"pulsar-dev-tool/internal/docker"
+	"s42-dev-tools/internal/docker"
 )
 
 // Row is one result row keyed by column name. SQL NULL columns are absent.

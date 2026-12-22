@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"pulsar-dev-tool/internal/store"
-	"pulsar-dev-tool/internal/tui"
+	"s42-dev-tools/internal/store"
+	"s42-dev-tools/internal/tui"
 )
 
 const pickLimit = 500
