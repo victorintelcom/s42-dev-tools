@@ -1,0 +1,56 @@
+# Built binary
+/pulsar-dev-tool
+
+# Binaries and libraries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.a
+*.o
+
+# Test binaries and coverage output
+*.test
+*.out
+*.prof
+coverage/
+coverage.txt
+coverage.html
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Vendored dependencies (remove if vendoring is committed)
+vendor/
+
+# Build output
+bin/
+dist/
+
+# Environment / local config
+.env
+.env.*
+/responses.txt
+application-local.yaml
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+._*
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.bak
+*.orig
+tmp/
