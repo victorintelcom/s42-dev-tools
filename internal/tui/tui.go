@@ -40,6 +40,10 @@ type Crypto interface {
 	ViewCryptoKeys(out io.Writer) error
 }
 
+type CredentialTester interface {
+	TestCredentials(env string, out io.Writer) error
+}
+
 // Backend is everything the UI needs from the application.
 type Backend interface {
 	StatusChecker
@@ -47,6 +51,7 @@ type Backend interface {
 	Publisher
 	CommandRunner
 	Crypto
+	CredentialTester
 }
 
 // Run opens the terminal UI and blocks until it exits.

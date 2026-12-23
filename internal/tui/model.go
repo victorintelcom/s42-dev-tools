@@ -22,6 +22,7 @@ type tool int
 const (
 	toolPulsar tool = iota
 	toolCrypto
+	toolCredentials
 )
 
 const (
@@ -33,6 +34,7 @@ const (
 	screenOutput
 	screenCrypto
 	screenCryptoKeys
+	screenCredentialEnvironment
 )
 
 // header (title, breadcrumb, rule) and footer (rule, key hints) rows around the content area
@@ -49,20 +51,21 @@ type model struct {
 	container     bool
 	cluster       bool
 
-	current     menuItem
-	picker      list.Model
-	pickedID    string
-	input       textinput.Model
-	cryptInput  textinput.Model
-	keyStep     int
-	tomcatKey   string
-	suggestion  int
-	editor      textarea.Model
-	original    string
-	pubKind     string
-	pubStatus   string
-	pending     [][]string // steps waiting for confirmation
-	confirmFrom screen     // screen to return to when the confirmation is cancelled
+	current       menuItem
+	picker        list.Model
+	pickedID      string
+	input         textinput.Model
+	cryptInput    textinput.Model
+	keyStep       int
+	tomcatKey     string
+	credentialEnv int
+	suggestion    int
+	editor        textarea.Model
+	original      string
+	pubKind       string
+	pubStatus     string
+	pending       [][]string // steps waiting for confirmation
+	confirmFrom   screen     // screen to return to when the confirmation is cancelled
 
 	loading  bool
 	busy     string
@@ -80,6 +83,8 @@ type model struct {
 	homeErr  string
 	helpView help.Model
 }
+
+var credentialEnvironments = []string{"LOCALHOST", "STG_CAN", "INT", "CAN_PROD"}
 
 func newModel(b Backend) model {
 	ti := textinput.New()
@@ -153,7 +158,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		m.resize()
-		if m.screen == screenOutput && m.current.cryptAction != "" && !m.current.cryptFile && !m.loading {
+		if m.screen == screenOutput && !m.loading && ((m.current.cryptAction != "" && !m.current.cryptFile) || m.current.testCredentials) {
 			m.refreshResult()
 		}
 		return m, nil
@@ -243,7 +248,7 @@ func (m model) onOutput(msg outputMsg) (tea.Model, tea.Cmd) {
 // refreshResult re-renders the result with the current filter and sort.
 func (m *model) refreshResult() {
 	text := styleOutput(m.result.render(m.filter.Value(), m.sortCol, m.sortDesc)) + m.errText
-	if m.current.cryptAction != "" && !m.current.cryptFile {
+	if (m.current.cryptAction != "" && !m.current.cryptFile) || m.current.testCredentials {
 		text = ansi.Hardwrap(text, m.view.Width, true)
 	}
 	m.view.SetContent(text)

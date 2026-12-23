@@ -44,6 +44,8 @@ func (m model) hints() []key.Binding {
 		return []key.Binding{with(keyEnter, "run"), keyBack}
 	case screenCryptoKeys:
 		return []key.Binding{with(keyEnter, "continue"), keyBack}
+	case screenCredentialEnvironment:
+		return []key.Binding{keyUp, keyEnter, keyBack}
 	default:
 		if m.loading {
 			return []key.Binding{key.NewBinding(key.WithHelp("ctrl+c", "quit"))}

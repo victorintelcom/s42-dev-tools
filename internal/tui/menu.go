@@ -22,6 +22,7 @@ type menuItem struct {
 	cryptFile          bool
 	cryptKeys          bool
 	viewKeys           bool
+	testCredentials    bool
 }
 
 // menuKind is a database entity that gets a "list" and a "publish" entry; add a kind here to expose it.
@@ -50,7 +51,9 @@ var menuItems = buildMenu()
 func itemsForTool(selected tool) []menuItem {
 	var items []menuItem
 	for _, item := range menuItems {
-		if (item.group == "Crypto") == (selected == toolCrypto) {
+		if (item.group == "Crypto" && selected == toolCrypto) ||
+			(item.group == "Credentials" && selected == toolCredentials) ||
+			(item.group != "Crypto" && item.group != "Credentials" && selected == toolPulsar) {
 			items = append(items, item)
 		}
 	}
@@ -109,6 +112,8 @@ var staticItems = []menuItem{
 	{group: "Crypto", icon: "👁", title: "View active keys", desc: "Display the encryption keys currently in use",
 		does: []string{"Shows the effective keys in plaintext after confirmation"}, viewKeys: true,
 		confirm: "Display the active keys in plaintext on this screen?"},
+	{group: "Credentials", icon: "🔎", title: "Test credentials", desc: "Check supported endpoint logins",
+		does: []string{"Choose a database; use the active Encryption keys", "Only supported HTTPS SOAP logins are tested", "Other credentials are reported as not tested"}, testCredentials: true},
 }
 
 type pickItem struct{ id, desc string }

@@ -55,6 +55,7 @@ func Commands() []Command {
 		{"decrypt", "Decrypt password values in a Horasphere Excel workbook", cmdDecrypt},
 		{"encrypt", "Encrypt passwords in an Excel workbook for Horasphere", cmdEncrypt},
 		{"crypt-string", "Encrypt or decrypt one Horasphere string", cmdCryptString},
+		{"test-credentials", "Check endpoint credentials for a selected environment", cmdTestCredentials},
 		{"list", "List ids found in the local database (optional: companies, drivers or vehicles)", cmdList},
 	}
 	for _, e := range entities() {

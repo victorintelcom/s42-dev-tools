@@ -38,6 +38,8 @@ func (m model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.cryptoKey(msg)
 	case screenCryptoKeys:
 		return m.cryptoKeysKey(msg)
+	case screenCredentialEnvironment:
+		return m.credentialEnvironmentKey(msg)
 	default:
 		return m.outputKey(msg)
 	}
@@ -48,10 +50,10 @@ func (m model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, keyQuit):
 		return m, tea.Quit
 	case key.Matches(msg, keyToolTab):
-		if m.tool == toolPulsar {
-			m.tool = toolCrypto
+		if msg.String() == "shift+tab" {
+			m.tool = (m.tool + 2) % 3
 		} else {
-			m.tool = toolPulsar
+			m.tool = (m.tool + 1) % 3
 		}
 		m.cursor = 0
 		m.homeErr = ""
@@ -63,6 +65,10 @@ func (m model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.homeErr = ""
 		m.current = itemsForTool(m.tool)[m.cursor]
 		switch {
+		case m.current.testCredentials:
+			m.credentialEnv = 0
+			m.screen = screenCredentialEnvironment
+			return m, nil
 		case m.current.cryptKeys:
 			m.screen = screenCryptoKeys
 			m.keyStep, m.tomcatKey = 0, ""
@@ -92,6 +98,22 @@ func (m model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		default:
 			return m.run(m.current.steps, m.current.title)
 		}
+	}
+	return m, nil
+}
+
+func (m model) credentialEnvironmentKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch {
+	case key.Matches(msg, keyBack):
+		m.screen = screenMenu
+	case key.Matches(msg, keyUp):
+		m.credentialEnv = max(0, m.credentialEnv-1)
+	case key.Matches(msg, keyDown):
+		m.credentialEnv = min(len(credentialEnvironments)-1, m.credentialEnv+1)
+	case key.Matches(msg, keyEnter):
+		env := credentialEnvironments[m.credentialEnv]
+		m.current.confirm = "Perform real logins for " + env + "? Ensure the active Encryption keys match this environment. Incorrect keys may lock accounts."
+		return m.askConfirm(nil, screenCredentialEnvironment), nil
 	}
 	return m, nil
 }
@@ -247,6 +269,13 @@ func (m model) payloadKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m model) confirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
 	case key.Matches(msg, keyYes):
+		if m.current.testCredentials {
+			env := credentialEnvironments[m.credentialEnv]
+			m.screen, m.loading, m.outErr = screenOutput, true, false
+			m.busy = "Testing " + env + " credentials"
+			m.view.SetContent("")
+			return m, testCredentials(m.backend, env)
+		}
 		if m.current.viewKeys {
 			m.screen = screenOutput
 			m.loading, m.outErr = true, false

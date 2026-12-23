@@ -29,6 +29,12 @@ func (f *fakeBackend) ViewCryptoKeys(out io.Writer) error {
 	return f.runErr
 }
 
+func (f *fakeBackend) TestCredentials(env string, out io.Writer) error {
+	f.runs = append(f.runs, []string{env})
+	_, _ = io.WriteString(out, "Credentials checked\n")
+	return f.runErr
+}
+
 func (f *fakeBackend) Status() (bool, bool) { return true, true }
 func (f *fakeBackend) PickItems(kind string) ([]Item, error) {
 	return []Item{{ID: kind + "-1", Desc: "first"}, {ID: kind + "-2", Desc: "second"}}, nil
@@ -77,7 +83,7 @@ func deliver(t *testing.T, m model, cmd tea.Cmd) model {
 func runes(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }
 
 func selectItem(m model, title string) model {
-	for _, tab := range []tool{toolPulsar, toolCrypto} {
+	for _, tab := range []tool{toolPulsar, toolCrypto, toolCredentials} {
 		for i, it := range itemsForTool(tab) {
 			if it.title == title {
 				m.tool, m.cursor = tab, i

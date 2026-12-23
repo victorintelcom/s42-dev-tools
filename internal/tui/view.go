@@ -25,7 +25,7 @@ func (m model) header() string {
 		gap := max(m.w()-lipgloss.Width(left)-lipgloss.Width(right), 1)
 		left += strings.Repeat(" ", gap) + right
 	}
-	tabs := []string{"Pulsar", "Encryption"}
+	tabs := []string{"Pulsar", "Encryption", "Credentials"}
 	for i := range tabs {
 		if tool(i) == m.tool {
 			tabs[i] = sSelected.Render("[ " + tabs[i] + " ]")
@@ -53,6 +53,7 @@ func (m model) breadcrumb() string {
 	step := map[screen]string{
 		screenPick: "Select", screenStatus: "Status override", screenPayload: "Review payload", screenConfirm: "Confirm",
 		screenCrypto: "Input", screenCryptoKeys: "Keys",
+		screenCredentialEnvironment: "Database",
 	}[m.screen]
 	if m.screen == screenOutput {
 		step = "Result"
@@ -89,6 +90,17 @@ func (m model) body() string {
 		return sPanelHi.Width(max(m.w()-2, 20)).Render(sHeading.Render("Configure keys") + "\n\n" +
 			sMuted.Render(label) + "\n" + m.cryptInput.View() + "\n\n" +
 			sMuted.Render("Keys are stored unencrypted in the Docker volume."))
+	case screenCredentialEnvironment:
+		var lines []string
+		lines = append(lines, sHeading.Render("Choose a database"), "")
+		for i, env := range credentialEnvironments {
+			if i == m.credentialEnv {
+				lines = append(lines, sSelected.Render("▍ "+env))
+			} else {
+				lines = append(lines, sText.Render("  "+env))
+			}
+		}
+		return sPanelHi.Width(max(m.w()-2, 20)).Render(strings.Join(lines, "\n"))
 	}
 	return m.homeView()
 }
@@ -273,7 +285,7 @@ func (m model) outputView() string {
 	return banner + "\n" + sPanel.Render(m.view.View())
 }
 
-var groupIcons = map[string]string{"Broker": "📡", "Database": "💾", "Publish": "🚀", "Crypto": "🔐"}
+var groupIcons = map[string]string{"Broker": "📡", "Database": "💾", "Publish": "🚀", "Crypto": "🔐", "Credentials": "🔎"}
 
 var sparkles = []string{"✨", "🎉", "✨", "🎊"}
 

@@ -27,11 +27,12 @@ Run `s42-dev-tools <command> -h` for a command's flags.
 make tui          # or: ./s42-dev-tools   (no arguments, in a terminal)
 ```
 
-A master/detail terminal UI with **Pulsar** and **Encryption** tabs, a breadcrumb, and a footer that always shows the keys available on the current screen. Press `tab` on Home to switch tools.
+A master/detail terminal UI with **Pulsar**, **Encryption**, and **Credentials** tabs, a breadcrumb, and a footer that always shows the keys available on the current screen. Press `tab` on Home to switch tools.
 
 - **Pulsar:** actions grouped as Broker, Database and Publish. The right pane explains the highlighted action, what it requires (with live status) and the command it runs.
 - **Encryption:** encrypt or decrypt a single value or an Excel file; encryption also accepts CSV input. Enter a file path or leave it empty to use the default file in Downloads. Values are masked while typing but the original and result are shown afterward. Choose **Configure keys** to enter the two keys privately once; the TUI then reads them automatically from the dedicated Docker database `s42-tools`. Environment variables take precedence, followed by `responses.txt` if it exists. To use the Docker keys, remove `responses.txt` or move it elsewhere. CLI commands continue to use environment variables, `responses.txt`, or prompts.
 - **Key storage:** configuring keys creates the `s42-tools-keys` MariaDB container and persistent Docker volume. It has no network access or published ports; the keys are stored **unencrypted** in the volume and accessible to anyone with Docker access. Reconfigure keys from the menu to replace them. **View active keys** reveals the effective keys in plaintext after confirmation. Removing the container does not remove its volume.
+- **Credentials:** choose `LOCALHOST`, `STG_CAN`, `INT`, or `CAN_PROD` and confirm the real login attempts. The active Encryption keys are reused; ensure they match the selected environment. Only known Progression SOAP credentials at unambiguous HTTPS addresses are tested; REST, HTTP, and other unsupported credentials are reported as not tested. A successful login is followed by logout. Incorrect keys or passwords can lock accounts; the test aborts all logins if any supported credential fails decryption.
 - **Publish:** pick an id (`/` filters), optionally set a status override (`tab` cycles Active/Inactive), then review/edit the JSON payload (`ctrl+s` sends, `ctrl+r` resets, `esc` goes back one step). The editor flags invalid JSON, edits, and an offline broker; invalid JSON cannot be sent.
 - **Safety:** removing the broker and running the scenario ask for confirmation (`y`/`n`).
 - **Result:** a banner shows Completed or Failed above scrollable output.
@@ -80,6 +81,7 @@ Paste the output of `config` into the application's `application-dev.yml` (or `a
 | `decrypt` | Decrypt endpoint `password` values in an Excel workbook | `--input`, `--output`, `--horasphere-dir` |
 | `encrypt` | Encrypt endpoint passwords in an Excel workbook | `--input`, `--output`, `--horasphere-dir` |
 | `crypt-string` | Encrypt or decrypt one Horasphere endpoint value | `--horasphere-dir`, optional `encrypt` or `decrypt` action |
+| `test-credentials` | Inventory or test supported endpoint credentials for a selected database | `--environment` (required), `--execute`, `--horasphere-dir` |
 | `list [companies]`|drivers|vehicles]` | List ids in the local DB (all kinds by default) | |
 | `publish-company` | Publish a company message | `--company-id` (required), `--status`, `--avro-dir`, `--dry-run`, `--payload-file` |
 | `publish-driver` | Publish a driver message | `--driver-id` (required), `--status`, `--avro-dir`, `--dry-run`, `--payload-file` |
@@ -96,6 +98,8 @@ Paste the output of `config` into the application's `application-dev.yml` (or `a
 For CSV input, pass `--input ~/Downloads/credentials.csv`; it must be UTF-8 and comma-separated. The output is an Excel workbook with the original columns and the additional encrypted column.
 
 Without `--input`, `encrypt` reads `~/Downloads/cleartoencripted.xlsx` and `decrypt` reads `~/Downloads/encriptedtoclear.xlsx`. Outputs are saved in Downloads with `_encrypte` or `_decrypted` appended to the input name.
+
+`./s42-dev-tools test-credentials --environment INT` inventories credentials without attempting authentication. Add `--execute` to make real login attempts using the active Encryption keys (environment variables, then `responses.txt`, then Docker). Ensure those keys match the selected environment. Remote environments require the corresponding `horasphere-db-helper` script, SSO/tunnel access, and macOS Keychain DB credentials; `LOCALHOST` uses the configured local Docker database. Results identify entries by endpoint, ordinal and URL; URL user info, query and fragment are omitted. HTTP endpoints and unsupported authentication methods are never contacted, redirects are not followed, and errors are reported without displaying secrets.
 
 For a single value, run `go run . crypt-string`, choose whether to encrypt or decrypt, and enter the value without echoing it. The command uses the same keys as the workbook commands and displays both the original and the result, including plaintext. Alternatively, supply `encrypt` or `decrypt` as an argument and pipe up to 1 MiB from standard input; one final newline is removed and only the result is printed.
 

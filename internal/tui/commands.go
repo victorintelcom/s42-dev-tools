@@ -99,6 +99,14 @@ func viewCryptoKeys(b Crypto) tea.Cmd {
 	}
 }
 
+func testCredentials(b CredentialTester, env string) tea.Cmd {
+	return func() tea.Msg {
+		var out strings.Builder
+		err := b.TestCredentials(env, &out)
+		return outputMsg{text: out.String(), err: err}
+	}
+}
+
 // runSteps runs each command line in order, capturing the output so it never corrupts the TUI screen.
 func runSteps(b CommandRunner, steps [][]string) tea.Cmd {
 	return func() tea.Msg {
