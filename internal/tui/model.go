@@ -32,6 +32,7 @@ const (
 	screenConfirm
 	screenOutput
 	screenCrypto
+	screenCryptoKeys
 )
 
 // header (title, breadcrumb, rule) and footer (rule, key hints) rows around the content area
@@ -53,6 +54,8 @@ type model struct {
 	pickedID    string
 	input       textinput.Model
 	cryptInput  textinput.Model
+	keyStep     int
+	tomcatKey   string
 	suggestion  int
 	editor      textarea.Model
 	original    string

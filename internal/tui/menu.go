@@ -20,6 +20,8 @@ type menuItem struct {
 	needs              []requirement
 	cryptAction        string
 	cryptFile          bool
+	cryptKeys          bool
+	viewKeys           bool
 }
 
 // menuKind is a database entity that gets a "list" and a "publish" entry; add a kind here to expose it.
@@ -102,6 +104,11 @@ var staticItems = []menuItem{
 		does: []string{"Accepts an input path or uses the default in Downloads", "Creates an Excel file containing the encrypted column and the original plaintext"}, cryptAction: "encrypt", cryptFile: true},
 	{group: "Crypto", icon: "📄", title: "Decrypt file", desc: "Decrypt passwords in an Excel file",
 		does: []string{"Accepts an input path or uses the default in Downloads", "Creates an Excel file containing plaintext passwords"}, cryptAction: "decrypt", cryptFile: true},
+	{group: "Crypto", icon: "🔑", title: "Configure keys", desc: "Save encryption keys in the local Docker database",
+		does: []string{"Enter both keys privately", "Stores them in a dedicated persistent Docker volume"}, cryptKeys: true},
+	{group: "Crypto", icon: "👁", title: "View active keys", desc: "Display the encryption keys currently in use",
+		does: []string{"Shows the effective keys in plaintext after confirmation"}, viewKeys: true,
+		confirm: "Display the active keys in plaintext on this screen?"},
 }
 
 type pickItem struct{ id, desc string }

@@ -74,11 +74,21 @@ func (a *App) CryptValue(action, value string, out io.Writer) error {
 	if action != "encrypt" && action != "decrypt" {
 		return fmt.Errorf("unknown crypt action %q", action)
 	}
-	key, err := endpointKeyForTUI("../horasphere-intelcom-web")
+	key, err := a.endpointKeyForTUI("../horasphere-intelcom-web")
 	if err != nil {
 		return err
 	}
 	return cryptString(action, key, value, out, true)
+}
+
+// ViewCryptoKeys prints the same effective keys used by the TUI's crypto actions.
+func (a *App) ViewCryptoKeys(out io.Writer) error {
+	tomcat, config, err := endpointSecrets(false, a.loadCryptoKeys)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "TOMCAT_ENCRYPTION: %s\nHORASPHERE_CONFIG_KEY: %s\n", tomcat, config)
+	return err
 }
 
 // CryptFile applies the workbook command without prompting inside the terminal UI.
@@ -100,9 +110,9 @@ func (a *App) CryptFile(action, path string, out io.Writer) error {
 	}
 	switch action {
 	case "encrypt":
-		return runEncrypt(args, out, endpointKeyForTUI)
+		return runEncrypt(args, out, a.endpointKeyForTUI)
 	case "decrypt":
-		return runDecrypt(args, out, endpointKeyForTUI)
+		return runDecrypt(args, out, a.endpointKeyForTUI)
 	default:
 		return fmt.Errorf("unknown crypt action %q", action)
 	}

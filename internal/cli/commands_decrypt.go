@@ -62,27 +62,15 @@ func runDecrypt(args []string, out io.Writer, getKey func(string) (string, error
 }
 
 func endpointKey(horasphereDir string) (string, error) {
-	return endpointKeyWithPrompt(horasphereDir, true)
+	return endpointKeyWithPrompt(horasphereDir, true, nil)
 }
 
-func endpointKeyForTUI(horasphereDir string) (string, error) {
-	return endpointKeyWithPrompt(horasphereDir, false)
+func (a *App) endpointKeyForTUI(horasphereDir string) (string, error) {
+	return endpointKeyWithPrompt(horasphereDir, false, a.loadCryptoKeys)
 }
 
-func endpointKeyWithPrompt(horasphereDir string, allowPrompt bool) (string, error) {
-	var responses map[string]string
-	if os.Getenv("TOMCAT_ENCRYPTION") == "" || os.Getenv("HORASPHERE_CONFIG_KEY") == "" {
-		var err error
-		responses, err = loadKeyResponses("responses.txt")
-		if err != nil {
-			return "", err
-		}
-	}
-	tomcatKey, err := readSecret("TOMCAT_ENCRYPTION", "Valeur tomcat.encryption", responses, allowPrompt)
-	if err != nil {
-		return "", err
-	}
-	configKey, err := readSecret("HORASPHERE_CONFIG_KEY", "Valeur configurationKey.configKey (id=1)", responses, allowPrompt)
+func endpointKeyWithPrompt(horasphereDir string, allowPrompt bool, loadStored func() (map[string]string, error)) (string, error) {
+	tomcatKey, configKey, err := endpointSecrets(allowPrompt, loadStored)
 	if err != nil {
 		return "", err
 	}
@@ -91,6 +79,32 @@ func endpointKeyWithPrompt(horasphereDir string, allowPrompt bool) (string, erro
 		return "", err
 	}
 	return deriveEndpointKey(configKey, codeKey, tomcatKey)
+}
+
+func endpointSecrets(allowPrompt bool, loadStored func() (map[string]string, error)) (string, string, error) {
+	var responses map[string]string
+	if os.Getenv("TOMCAT_ENCRYPTION") == "" || os.Getenv("HORASPHERE_CONFIG_KEY") == "" {
+		var err error
+		responses, err = loadKeyResponses("responses.txt")
+		if err != nil {
+			return "", "", err
+		}
+		if responses == nil && loadStored != nil {
+			responses, err = loadStored()
+			if err != nil {
+				return "", "", err
+			}
+		}
+	}
+	tomcatKey, err := readSecret("TOMCAT_ENCRYPTION", "Valeur tomcat.encryption", responses, allowPrompt)
+	if err != nil {
+		return "", "", err
+	}
+	configKey, err := readSecret("HORASPHERE_CONFIG_KEY", "Valeur configurationKey.configKey (id=1)", responses, allowPrompt)
+	if err != nil {
+		return "", "", err
+	}
+	return tomcatKey, configKey, nil
 }
 
 func loadKeyResponses(path string) (map[string]string, error) {
@@ -142,7 +156,7 @@ func readSecret(env, prompt string, responses map[string]string, allowPrompt boo
 		return "", fmt.Errorf("responses.txt is missing %s", env)
 	}
 	if !allowPrompt {
-		return "", fmt.Errorf("%s is unset; configure it in the environment or in responses.txt", env)
+		return "", fmt.Errorf("%s is unset; configure keys in the Encryption menu, environment, or responses.txt", env)
 	}
 	tty, err := os.Open("/dev/tty")
 	if err != nil {

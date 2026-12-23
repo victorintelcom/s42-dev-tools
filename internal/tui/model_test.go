@@ -18,6 +18,17 @@ type fakeBackend struct {
 	cryptFile   bool
 }
 
+func (f *fakeBackend) SaveCryptoKeys(tomcat, config string) error {
+	f.cryptInput, f.cryptAction = tomcat, config
+	return f.runErr
+}
+
+func (f *fakeBackend) ViewCryptoKeys(out io.Writer) error {
+	f.runs = append(f.runs, []string{"view-keys"})
+	_, _ = io.WriteString(out, "TOMCAT_ENCRYPTION: first-secret-key\nHORASPHERE_CONFIG_KEY: second-secretkey\n")
+	return f.runErr
+}
+
 func (f *fakeBackend) Status() (bool, bool) { return true, true }
 func (f *fakeBackend) PickItems(kind string) ([]Item, error) {
 	return []Item{{ID: kind + "-1", Desc: "first"}, {ID: kind + "-2", Desc: "second"}}, nil

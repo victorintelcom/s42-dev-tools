@@ -113,3 +113,64 @@ func TestCryptoResultsWrapWithoutTruncation(t *testing.T) {
 		t.Fatal("long encrypted value must be fully visible after wrapping")
 	}
 }
+
+func TestConfigureKeysMasksAndClearsInputs(t *testing.T) {
+	b := &fakeBackend{}
+	m := selectItem(newModel(b), "Configure keys")
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	m.cryptInput.SetValue("first-secret-key")
+	if strings.Contains(m.View(), "first-secret-key") {
+		t.Fatal("first key is visible")
+	}
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	m.cryptInput.SetValue("second-secretkey")
+	if strings.Contains(m.View(), "first-secret-key") || strings.Contains(m.View(), "second-secretkey") {
+		t.Fatal("keys must not be visible")
+	}
+	m, cmd := press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	if m.tomcatKey != "" || m.cryptInput.Value() != "" {
+		t.Fatal("submitted keys must be cleared from the model")
+	}
+	m = deliver(t, m, cmd)
+	if b.cryptInput != "first-secret-key" || b.cryptAction != "second-secretkey" || m.outErr {
+		t.Fatal("keys were not saved")
+	}
+	if strings.Contains(m.View(), "first-secret-key") || strings.Contains(m.View(), "second-secretkey") {
+		t.Fatal("result must not expose keys")
+	}
+}
+
+func TestConfigureKeysCancelClearsSecret(t *testing.T) {
+	m := selectItem(newModel(&fakeBackend{}), "Configure keys")
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	m.cryptInput.SetValue("first-secret-key")
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	m.cryptInput.SetValue("second-secretkey")
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEsc})
+	if m.screen != screenMenu || m.tomcatKey != "" || m.cryptInput.Value() != "" {
+		t.Fatal("cancel must clear both keys")
+	}
+}
+
+func TestViewActiveKeysRequiresConfirmation(t *testing.T) {
+	b := &fakeBackend{}
+	m := selectItem(newModel(b), "View active keys")
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	if m.screen != screenConfirm || len(b.runs) != 0 || strings.Contains(m.View(), "first-secret-key") {
+		t.Fatal("keys must not be loaded or shown before confirmation")
+	}
+	m, _ = press(t, m, runes("n"))
+	if m.screen != screenMenu || len(b.runs) != 0 {
+		t.Fatal("cancellation must not load keys")
+	}
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	m, cmd := press(t, m, runes("y"))
+	m = deliver(t, m, cmd)
+	if !strings.Contains(m.view.View(), "first-secret-key") || !strings.Contains(m.view.View(), "second-secretkey") {
+		t.Fatal("confirmed request must show active keys")
+	}
+	m, _ = press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	if m.screen != screenMenu || strings.Contains(m.view.View(), "first-secret-key") || len(m.result) != 0 {
+		t.Fatal("leaving the result must clear the displayed keys")
+	}
+}

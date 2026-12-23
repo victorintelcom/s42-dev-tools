@@ -21,6 +21,7 @@ type App struct {
 	Broker *broker.Broker
 	Repo   DataSource
 	Pub    publish.Publisher
+	Docker docker.Runner
 }
 
 func New(cfg config.Config, d docker.Runner, pub publish.Publisher) *App {
@@ -29,6 +30,7 @@ func New(cfg config.Config, d docker.Runner, pub publish.Publisher) *App {
 		Broker: broker.New(cfg, d),
 		Repo:   store.Repository{Store: store.MySQL{Docker: d, Container: cfg.DBContainer, Database: cfg.DBName}},
 		Pub:    pub,
+		Docker: d,
 	}
 }
 

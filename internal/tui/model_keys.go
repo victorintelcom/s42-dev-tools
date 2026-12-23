@@ -36,6 +36,8 @@ func (m model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.confirmKey(msg)
 	case screenCrypto:
 		return m.cryptoKey(msg)
+	case screenCryptoKeys:
+		return m.cryptoKeysKey(msg)
 	default:
 		return m.outputKey(msg)
 	}
@@ -61,6 +63,13 @@ func (m model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.homeErr = ""
 		m.current = itemsForTool(m.tool)[m.cursor]
 		switch {
+		case m.current.cryptKeys:
+			m.screen = screenCryptoKeys
+			m.keyStep, m.tomcatKey = 0, ""
+			m.cryptInput.SetValue("")
+			m.cryptInput.EchoMode = textinput.EchoPassword
+			m.cryptInput.Placeholder = "Enter the key"
+			return m, m.cryptInput.Focus()
 		case m.current.cryptAction != "":
 			m.screen = screenCrypto
 			m.cryptInput.SetValue("")
@@ -85,6 +94,39 @@ func (m model) menuKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	return m, nil
+}
+
+func (m model) cryptoKeysKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch {
+	case key.Matches(msg, keyBack):
+		m.cryptInput.SetValue("")
+		m.cryptInput.Blur()
+		m.tomcatKey = ""
+		m.screen = screenMenu
+		return m, nil
+	case key.Matches(msg, keyEnter):
+		value := m.cryptInput.Value()
+		if value == "" {
+			return m, nil
+		}
+		m.cryptInput.SetValue("")
+		if m.keyStep == 0 {
+			m.tomcatKey = value
+			m.keyStep = 1
+			return m, nil
+		}
+		tomcat := m.tomcatKey
+		m.tomcatKey = ""
+		m.cryptInput.Blur()
+		m.screen = screenOutput
+		m.loading, m.outErr = true, false
+		m.busy = "Saving keys"
+		m.view.SetContent("")
+		return m, saveCryptoKeys(m.backend, tomcat, value)
+	}
+	var cmd tea.Cmd
+	m.cryptInput, cmd = m.cryptInput.Update(msg)
+	return m, cmd
 }
 
 func (m model) cryptoKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -205,6 +247,13 @@ func (m model) payloadKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 func (m model) confirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
 	case key.Matches(msg, keyYes):
+		if m.current.viewKeys {
+			m.screen = screenOutput
+			m.loading, m.outErr = true, false
+			m.busy = "Loading active keys"
+			m.view.SetContent("")
+			return m, viewCryptoKeys(m.backend)
+		}
 		return m.run(m.pending, m.current.title)
 	case key.Matches(msg, keyNo):
 		m.screen = m.confirmFrom
@@ -253,6 +302,10 @@ func (m model) outputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.refreshResult()
 		return m, nil
 	case key.Matches(msg, keyDone):
+		if m.current.viewKeys {
+			m.result = doc{}
+			m.view.SetContent("")
+		}
 		m.screen = screenMenu
 		return m, nil
 	}

@@ -52,7 +52,7 @@ func (m model) breadcrumb() string {
 	}
 	step := map[screen]string{
 		screenPick: "Select", screenStatus: "Status override", screenPayload: "Review payload", screenConfirm: "Confirm",
-		screenCrypto: "Input",
+		screenCrypto: "Input", screenCryptoKeys: "Keys",
 	}[m.screen]
 	if m.screen == screenOutput {
 		step = "Result"
@@ -81,6 +81,14 @@ func (m model) body() string {
 		return m.outputView()
 	case screenCrypto:
 		return m.cryptoView()
+	case screenCryptoKeys:
+		label := "tomcat.encryption"
+		if m.keyStep == 1 {
+			label = "configurationKey.configKey"
+		}
+		return sPanelHi.Width(max(m.w()-2, 20)).Render(sHeading.Render("Configure keys") + "\n\n" +
+			sMuted.Render(label) + "\n" + m.cryptInput.View() + "\n\n" +
+			sMuted.Render("Keys are stored unencrypted in the Docker volume."))
 	}
 	return m.homeView()
 }
@@ -177,7 +185,7 @@ func (m model) cryptoView() string {
 	}
 	body := sHeading.Render(m.current.title) + "\n\n" + m.cryptInput.View() + "\n\n" +
 		sMuted.Render(explanation) + "\n" +
-		sMuted.Render("Keys must be configured in responses.txt or environment variables.")
+		sMuted.Render("Configure keys in the Encryption menu, responses.txt, or environment variables.")
 	return sPanelHi.Width(max(m.w()-2, 20)).Render(body)
 }
 

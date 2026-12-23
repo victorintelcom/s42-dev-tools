@@ -81,6 +81,24 @@ func runCrypto(b Crypto, action, input string, file bool) tea.Cmd {
 	}
 }
 
+func saveCryptoKeys(b Crypto, tomcat, config string) tea.Cmd {
+	return func() tea.Msg {
+		err := b.SaveCryptoKeys(tomcat, config)
+		if err != nil {
+			return outputMsg{err: err}
+		}
+		return outputMsg{text: "Keys saved in the local Docker database.\n"}
+	}
+}
+
+func viewCryptoKeys(b Crypto) tea.Cmd {
+	return func() tea.Msg {
+		var out strings.Builder
+		err := b.ViewCryptoKeys(&out)
+		return outputMsg{text: out.String(), err: err}
+	}
+}
+
 // runSteps runs each command line in order, capturing the output so it never corrupts the TUI screen.
 func runSteps(b CommandRunner, steps [][]string) tea.Cmd {
 	return func() tea.Msg {

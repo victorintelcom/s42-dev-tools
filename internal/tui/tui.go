@@ -36,6 +36,8 @@ type CommandRunner interface {
 type Crypto interface {
 	CryptValue(action, value string, out io.Writer) error
 	CryptFile(action, path string, out io.Writer) error
+	SaveCryptoKeys(tomcat, config string) error
+	ViewCryptoKeys(out io.Writer) error
 }
 
 // Backend is everything the UI needs from the application.
